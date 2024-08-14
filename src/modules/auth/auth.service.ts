@@ -1,21 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AuthService {
-   constructor(private jwtService: JwtService) { }
+   constructor(
+      private usersService: UsersService,
+      private jwtService: JwtService
+   ) { }
 
    async validateUser(username: string, password: string): Promise<any> {
-      // Implement user validation logic
-      // This is a placeholder. You should fetch the user from your database
-      const user = { id: 1, username: 'test', password: await bcrypt.hash('test', 10) };
-
+      const user = await this.usersService.findOne(username);
       if (user && await bcrypt.compare(password, user.password)) {
          const { password, ...result } = user;
          return result;
       }
-      return null;
+      throw new UnauthorizedException();
    }
 
    async login(user: any) {

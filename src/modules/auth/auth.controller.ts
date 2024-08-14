@@ -1,14 +1,18 @@
-import { Controller, Post, UseGuards, Request } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Controller, Post, Body } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
    constructor(private authService: AuthService) { }
 
-   @UseGuards(AuthGuard('local'))
    @Post('login')
-   async login(@Request() req) {
-      return this.authService.login(req.user);
+   @ApiOperation({ summary: 'User login' })
+   @ApiResponse({ status: 200, description: 'Return JWT access token' })
+   async login(@Body() loginDto: LoginDto) {
+      const user = await this.authService.validateUser(loginDto.username, loginDto.password);
+      return this.authService.login(user);
    }
 }
