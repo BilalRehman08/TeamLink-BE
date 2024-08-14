@@ -11,4 +11,7 @@ export default () => ({
       secret: process.env.JWT_SECRET,
       expiresIn: process.env.JWT_EXPIRES_IN || '1h',
    },
+   cors: {
+      origin: process.env.CORS_ORIGIN || '*',
+   },
 });
