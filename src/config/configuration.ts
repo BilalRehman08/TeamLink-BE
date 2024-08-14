@@ -1,14 +1,14 @@
 export default () => ({
    port: parseInt(process.env.PORT, 10) || 3000,
    database: {
-      host: process.env.DB_HOST,
+      host: process.env.DB_HOST || 'localhost',
       port: parseInt(process.env.DB_PORT, 10) || 5432,
-      username: process.env.DB_USERNAME,
-      password: process.env.DB_PASSWORD,
-      name: process.env.DB_NAME,
+      username: process.env.DB_USERNAME || 'postgres',
+      password: process.env.DB_PASSWORD || 'postgres',
+      name: process.env.DB_NAME || 'nestjs_boilerplate',
    },
    jwt: {
-      secret: process.env.JWT_SECRET,
+      secret: process.env.JWT_SECRET || 'your_default_secret',
       expiresIn: process.env.JWT_EXPIRES_IN || '1h',
    },
    cors: {

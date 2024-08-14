@@ -16,6 +16,8 @@ services:
       - JWT_SECRET=ec593a433ce044a2a95f57860774551c0b4192923e58fb0e0e7372c8f35bc2d6
       - JWT_EXPIRES_IN=1h
       - CORS_ORIGIN=http://localhost:3000
+    networks:
+      - app-network
 
   db:
     image: postgres:13
@@ -27,6 +29,12 @@ services:
       - POSTGRES_DB=nestjs_boilerplate
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
 
 volumes:
   postgres_data:
+
+networks:
+  app-network:
+    driver: bridge
