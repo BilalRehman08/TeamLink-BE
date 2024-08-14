@@ -8,6 +8,7 @@ import configuration from './config/configuration';
 import { loggerConfig } from './config/logger.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -25,14 +26,15 @@ import { UsersModule } from './modules/users/users.module';
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: false, // Set this to false
-        migrationsRun: true, // Add this line to run migrations automatically
+        synchronize: false,
+        migrationsRun: true,
       }),
       inject: [ConfigService],
     }),
     WinstonModule.forRoot(loggerConfig),
     AuthModule,
     UsersModule,
+    HealthModule, // Add this line
   ],
   controllers: [AppController],
   providers: [AppService],
