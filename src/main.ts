@@ -8,10 +8,13 @@ import { HttpAdapterHost } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { Config } from './config/config.interface';
+import * as compression from 'compression';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get<ConfigService<Config, true>>(ConfigService);
+
+  app.use(compression());
 
   app.enableCors({
     origin: configService.get('cors.origin', { infer: true }),
