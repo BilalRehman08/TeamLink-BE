@@ -25,7 +25,8 @@ import { UsersModule } from './modules/users/users.module';
         password: configService.get('database.password'),
         database: configService.get('database.name'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        synchronize: process.env.NODE_ENV !== 'production',
+        synchronize: false, // Set this to false
+        migrationsRun: true, // Add this line to run migrations automatically
       }),
       inject: [ConfigService],
     }),
