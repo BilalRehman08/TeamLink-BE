@@ -44,14 +44,16 @@ async function bootstrap() {
 
   app.useGlobalGuards(app.get(ThrottlerBehindProxyGuard));
 
-  const config = new DocumentBuilder()
-    .setTitle('NestJS Boilerplate')
-    .setDescription('The NestJS Boilerplate API description')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  if (process.env.NODE_ENV !== 'production') {
+    const config = new DocumentBuilder()
+      .setTitle('NestJS Boilerplate')
+      .setDescription('The NestJS Boilerplate API description')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api', app, document);
+  }
 
   const port = configService.get('port');
   await app.listen(port);
