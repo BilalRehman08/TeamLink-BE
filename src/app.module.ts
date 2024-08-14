@@ -9,6 +9,8 @@ import { loggerConfig } from './config/logger.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 
 @Module({
   imports: [
@@ -32,11 +34,15 @@ import { HealthModule } from './health/health.module';
       inject: [ConfigService],
     }),
     WinstonModule.forRoot(loggerConfig),
+    ThrottlerModule.forRoot([{
+      ttl: 60,
+      limit: 10,
+    }]),
     AuthModule,
     UsersModule,
-    HealthModule, // Add this line
+    HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ThrottlerBehindProxyGuard],
 })
 export class AppModule { }
