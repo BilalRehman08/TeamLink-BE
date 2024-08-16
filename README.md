@@ -536,3 +536,165 @@ export class YourNewModule {}
 5. Use principle of least privilege: assign the minimum required roles for each operation.
 6. Regularly audit and update user roles.
 7. Implement logout by blacklisting tokens on the server side if immediate logout is required.
+
+## API Documentation
+
+This project uses Swagger (OpenAPI) for API documentation. Swagger provides a user-friendly interface to explore and test your API endpoints.
+
+### Swagger Setup
+
+Swagger is set up in the `main.ts` file:
+
+```typescript
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  const config = new DocumentBuilder()
+    .setTitle('NestJS Boilerplate API')
+    .setDescription('API documentation for NestJS Boilerplate')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, document);
+
+  await app.listen(3000);
+}
+bootstrap();
+```
+
+### Accessing Swagger UI
+
+Once your application is running, you can access the Swagger UI at:
+
+```
+http://localhost:3000/api
+```
+
+### Documenting Controllers and DTOs
+
+To properly document your API, use Swagger decorators in your controllers and DTOs.
+
+#### Controller Documentation
+
+Use `@ApiTags()`, `@ApiOperation()`, and `@ApiResponse()` decorators to document your controllers:
+
+```typescript
+import { Controller, Get } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+
+@ApiTags('users')
+@Controller('users')
+export class UsersController {
+  @Get()
+  @ApiOperation({ summary: 'Get all users' })
+  @ApiResponse({ status: 200, description: 'Return all users.' })
+  findAll() {
+    // ...
+  }
+}
+```
+
+#### DTO Documentation
+
+Use `@ApiProperty()` to document properties in your DTOs:
+
+```typescript
+import { ApiProperty } from '@nestjs/swagger';
+
+export class CreateUserDto {
+  @ApiProperty({ example: 'john_doe', description: 'The username of the user' })
+  username: string;
+
+  @ApiProperty({
+    example: 'john@example.com',
+    description: 'The email of the user',
+  })
+  email: string;
+
+  @ApiProperty({
+    example: 'password123',
+    description: 'The password of the user',
+  })
+  password: string;
+}
+```
+
+#### Authentication in Swagger
+
+To enable authentication in Swagger UI:
+
+1. Add `addBearerAuth()` to the Swagger configuration in `main.ts`.
+
+2. Use the `@ApiBearerAuth()` decorator on controllers or methods that require authentication:
+
+```typescript
+import { ApiBearerAuth } from '@nestjs/swagger';
+
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Get('profile')
+getProfile(@Request() req) {
+  return req.user;
+}
+```
+
+#### Grouping Endpoints
+
+Use `@ApiTags()` to group related endpoints in the Swagger UI:
+
+```typescript
+@ApiTags('users')
+@Controller('users')
+export class UsersController {
+  // ...
+}
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  // ...
+}
+```
+
+#### Documenting Request Bodies
+
+For POST and PUT requests, document the request body using `@ApiBody()`:
+
+```typescript
+@Post()
+@ApiOperation({ summary: 'Create a new user' })
+@ApiBody({ type: CreateUserDto })
+@ApiResponse({ status: 201, description: 'The user has been successfully created.' })
+create(@Body() createUserDto: CreateUserDto) {
+  // ...
+}
+```
+
+#### Documenting Query Parameters
+
+For GET requests with query parameters, use `@ApiQuery()`:
+
+```typescript
+@Get('search')
+@ApiOperation({ summary: 'Search users' })
+@ApiQuery({ name: 'username', required: false, type: String })
+@ApiResponse({ status: 200, description: 'Return searched users.' })
+searchUsers(@Query('username') username: string) {
+  // ...
+}
+```
+
+Best Practices
+
+1. Always keep your API documentation up-to-date with your actual implementation.
+2. Use meaningful summaries and descriptions for your operations.
+3. Provide example values for properties in DTOs to make it easier for API consumers.
+4. Group related endpoints using `@ApiTags()` for better organization.
+5. Document all possible response statuses, including error responses.
+6. Use `@ApiHeader()` to document required headers if any.
+7. For complex schemas, consider using `@ApiExtraModels()` and `@ApiProperty({ type: () => YourType })`.
+
+By following these practices, you'll create comprehensive and user-friendly API documentation that will greatly assist developers consuming your API.
