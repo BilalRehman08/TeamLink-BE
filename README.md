@@ -408,7 +408,7 @@ export class AuthController {
 }
 ```
 
-## Auth Service
+### Auth Service
 
 The `AuthService` (`src/modules/auth/auth.service.ts`) is responsible for validating user credentials and generating JWT tokens:
 
@@ -438,11 +438,11 @@ export class AuthService {
 }
 ```
 
-## Authorization
+### Authorization
 
 Authorization is implemented using Guards and custom decorators.
 
-### Role-Based Access Control
+#### Role-Based Access Control
 
 Roles are defined in `src/modules/users/enums/role.enum.ts`:
 
@@ -453,7 +453,7 @@ export enum Role {
 }
 ```
 
-### Role Guard
+#### Role Guard
 
 A custom `@Roles()` decorator is defined in `src/common/decorators/roles.decorator.ts`:
 
@@ -465,7 +465,7 @@ export const ROLES_KEY = 'roles';
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 ```
 
-### Role Guard
+#### Role Guard
 
 The `RolesGuard` (`src/common/guards/roles.guard.ts`) checks if the user has the required role:
 
@@ -488,7 +488,7 @@ export class RolesGuard implements CanActivate {
 }
 ```
 
-## Using Authentication and Authorization
+### Using Authentication and Authorization
 
 To protect a route and require authentication:
 
@@ -511,7 +511,7 @@ adminOnly() {
 }
 ```
 
-## Implementing Authentication in New Modules
+### Implementing Authentication in New Modules
 
 1. Import the `AuthModule` in your new module:
 
@@ -527,7 +527,7 @@ export class YourNewModule {}
 
 2. Use the `JwtAuthGuard` and `RolesGuard` as needed in your controllers.
 
-## Best Practices
+### Best Practices
 
 1. Always use HTTPS in production to protect JWT tokens in transit.
 2. Keep JWT expiration times short and implement a refresh token strategy for long-lived sessions.
