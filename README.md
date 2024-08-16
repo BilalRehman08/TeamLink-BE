@@ -174,7 +174,7 @@ export default () => ({
 });
 ```
 
-Using Configuration Values
+## Using Configuration Values
 
 To use these configuration values in your application, inject the ConfigService in your constructors:
 
@@ -192,7 +192,7 @@ export class AppService {
 }
 ```
 
-Type-safe Configuration
+## Type-safe Configuration
 
 For better type safety, we've defined an interface for our configuration in `src/config/config.interface.ts`:
 
@@ -223,3 +223,154 @@ constructor(private configService: ConfigService<Config>) {}
 ```
 
 This ensures type safety when accessing configuration values.
+
+## Database
+
+This project uses PostgreSQL as the database, with TypeORM as the Object-Relational Mapping (ORM) tool.
+
+### Database Configuration
+
+The database configuration is managed through environment variables. Make sure your `.env` file includes these variables:
+
+```bash
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+DB_NAME=nestjs_boilerplate
+```
+
+### TypeORM Configuration
+
+The TypeORM configuration is located in `src/database/data-source.ts`:
+
+```typescript
+import { DataSource } from 'typeorm';
+import { config } from 'dotenv';
+
+config(); // Load environment variables
+
+export const AppDataSource = new DataSource({
+  type: 'postgres',
+  host: process.env.DB_HOST,
+  port: parseInt(process.env.DB_PORT, 10),
+  username: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  entities: ['src/**/*.entity{.ts,.js}'],
+  migrations: ['src/migrations/*{.ts,.js}'],
+  synchronize: false,
+});
+```
+
+Note that `synchronize` is set to `false` for safety in production environments. We use migrations to manage database schema changes.
+
+## Migrations
+
+Migrations allow you to evolve your database schema over time, keeping it in sync with your application's data model.
+
+## Generate a Migration
+
+To create a new migration, use the following command:
+
+```bash
+npm run migration:generate -- src/migrations/YourMigrationName
+```
+
+This will generate a new migration file in the `src/migrations` directory.
+
+## Run Migrations
+
+To apply all pending migrations, use:
+
+```bash
+npm run migration:run
+```
+
+## Revert Migrations
+
+To revert the last applied migration, use:
+
+```bash
+npm run migration:revert
+```
+
+## Seeding
+
+Seeding is the process of populating your database with initial data. This project includes a seeding mechanism.
+
+## Seed Script
+
+The main seed script is located at src/database/seeds/initial.seed.ts:
+
+```typescript
+import { DataSource } from 'typeorm';
+import { User } from '../../modules/users/entities/user.entity';
+
+export const initialSeed = async (dataSource: DataSource) => {
+  const userRepository = dataSource.getRepository(User);
+
+  // Create admin user
+  const adminUser = userRepository.create({
+    username: 'admin',
+    email: 'admin@example.com',
+    password: 'adminpassword', // This will be hashed by the @BeforeInsert hook
+  });
+
+  await userRepository.save(adminUser);
+
+  // Create regular user
+  const regularUser = userRepository.create({
+    username: 'user',
+    email: 'user@example.com',
+    password: 'userpassword', // This will be hashed by the @BeforeInsert hook
+  });
+
+  await userRepository.save(regularUser);
+
+  console.log('Initial seed completed');
+};
+```
+
+## Run Seed Script
+
+To run the seed script, use:
+
+```bash
+npm run seed
+```
+
+This command will execute the `src/database/seeds/run-seeds.ts` script, which initializes the database connection and runs the `initialSeed` function.
+
+## Adding New Entities
+
+1. Create a new file in the appropriate module directory (e.g., `src/modules/your-module/entities/your-entity.entity.ts`).
+
+2. Define your entity using TypeORM decorators:
+
+```typescript
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+@Entity('your_table_name')
+export class YourEntity {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  name: string;
+
+  // Add more columns as needed
+}
+```
+
+3. Import and add the new `entity` to the entities array in `src/database/data-source.ts`.
+
+4. Generate and run a new migration to add the table to your database.
+
+## Best Practices
+
+1. Always use migrations for database schema changes.
+2. Keep your migrations small and focused on specific changes.
+3. Test your migrations thoroughly before applying them to production.
+4. Use seeding for setting up initial data, but be cautious about running seeds in production environments.
+5. Use TypeORM's query builder or raw queries for complex database operations that are difficult to express with the ORM.
