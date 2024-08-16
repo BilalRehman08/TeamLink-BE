@@ -1095,3 +1095,281 @@ As your application grows, consider:
 4. Optimizing database queries and indexing
 
 Remember, deployment configurations can vary greatly depending on your specific needs and chosen platform. Always refer to the official documentation of your hosting provider for the most up-to-date and accurate information.
+
+## Adding New Features
+
+This section provides guidelines on how to extend the boilerplate with new features.
+
+### Creating a New Module
+
+To add a new feature, start by creating a new module:
+
+1. Use the NestJS CLI to generate a new module:
+
+```bash
+nest g module your-feature
+```
+
+2. This will create a new directory `src/your-feature` with a `your-feature.module.ts` file.
+
+3. Add the new module to `app.module.ts`:
+
+```typescript
+import { YourFeatureModule } from './your-feature/your-feature.module';
+
+@Module({
+  imports: [
+    // ... other imports
+    YourFeatureModule,
+  ],
+})
+export class AppModule {}
+```
+
+### Adding Controllers, Services, and DTOs
+
+1. Generate a controller:
+
+```bash
+nest g controller your-feature
+```
+
+2. Generate a service:
+
+```bash
+nest g service your-feature
+```
+
+3. Create DTOs in `src/your-feature/dto/`:
+
+```typescript
+// create-your-feature.dto.ts
+export class CreateYourFeatureDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+```
+
+4. Implement your controller methods:
+
+```typescript
+import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import { YourFeatureService } from './your-feature.service';
+import { CreateYourFeatureDto } from './dto/create-your-feature.dto';
+
+@Controller('your-feature')
+export class YourFeatureController {
+  constructor(private readonly yourFeatureService: YourFeatureService) {}
+
+  @Post()
+  create(@Body() createYourFeatureDto: CreateYourFeatureDto) {
+    return this.yourFeatureService.create(createYourFeatureDto);
+  }
+
+  @Get()
+  findAll() {
+    return this.yourFeatureService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.yourFeatureService.findOne(+id);
+  }
+}
+```
+
+5. Implement your service methods:
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { CreateYourFeatureDto } from './dto/create-your-feature.dto';
+
+@Injectable()
+export class YourFeatureService {
+  create(createYourFeatureDto: CreateYourFeatureDto) {
+    // Implementation
+  }
+
+  findAll() {
+    // Implementation
+  }
+
+  findOne(id: number) {
+    // Implementation
+  }
+}
+```
+
+### Adding a New Entity
+
+1. Create a new entity in `src/your-feature/entities/`:
+
+```typescript
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+@Entity()
+export class YourFeature {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  name: string;
+
+  @Column({ nullable: true })
+  description: string;
+}
+```
+
+2. Add the entity to your module:
+
+```typescript
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { YourFeature } from './entities/your-feature.entity';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([YourFeature])],
+  // ... controllers and providers
+})
+export class YourFeatureModule {}
+```
+
+3. Use the repository in your service:
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { YourFeature } from './entities/your-feature.entity';
+
+@Injectable()
+export class YourFeatureService {
+  constructor(
+    @InjectRepository(YourFeature)
+    private yourFeatureRepository: Repository<YourFeature>,
+  ) {}
+
+  // Implement methods using this.yourFeatureRepository
+}
+```
+
+### Creating a New Migration
+
+After adding a new entity or modifying existing ones:
+
+1. Generate a new migration:
+
+```bash
+npm run migration:generate -- src/migrations/AddYourFeature
+```
+
+2. Review the generated migration file in `src/migrations/`.
+
+3. Run the migration:
+
+```bash
+npm run migration:run
+```
+
+### Adding Authentication to New Routes
+
+To protect new routes with authentication:
+
+1. Import the `AuthModule` in your feature module:
+
+```typescript
+import { AuthModule } from '../auth/auth.module';
+
+@Module({
+  imports: [AuthModule],
+  // ... other imports, controllers, and providers
+})
+export class YourFeatureModule {}
+```
+
+2. Use the `JwtAuthGuard` in your controller:
+
+```typescript
+import { UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
+@UseGuards(JwtAuthGuard)
+@Get('protected-route')
+protectedRoute() {
+  return 'This route is protected';
+}
+```
+
+### Adding Swagger Documentation
+
+Document your new endpoints using Swagger decorators:
+
+```typescript
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+
+@ApiTags('your-feature')
+@Controller('your-feature')
+export class YourFeatureController {
+  @Post()
+  @ApiOperation({ summary: 'Create a new feature' })
+  @ApiResponse({
+    status: 201,
+    description: 'The feature has been successfully created.',
+  })
+  create(@Body() createYourFeatureDto: CreateYourFeatureDto) {
+    // Implementation
+  }
+}
+```
+
+### Writing Tests for New Features
+
+1. Create a `.spec.ts` file for your service and controller:
+
+```typescript
+// your-feature.service.spec.ts
+import { Test, TestingModule } from '@nestjs/testing';
+import { YourFeatureService } from './your-feature.service';
+
+describe('YourFeatureService', () => {
+  let service: YourFeatureService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [YourFeatureService],
+    }).compile();
+
+    service = module.get<YourFeatureService>(YourFeatureService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  // Add more test cases
+});
+```
+
+2. Run the tests:
+
+```bash
+npm run test
+```
+
+### Best Practices for Adding Features
+
+1. Follow the Single Responsibility Principle: Each module, service, and controller should have a single, well-defined purpose.
+2. Use dependency injection to manage dependencies between services.
+3. Validate incoming data using DTOs and class-validator.
+4. Handle errors consistently using custom exception filters when necessary.
+5. Keep your code DRY (Don't Repeat Yourself) by extracting common functionality into shared services or utilities.
+6. Document your code thoroughly, including JSDoc comments for methods and classes.
+7. Write unit tests for new services and controllers, and e2e tests for new API endpoints.
+8. Update the Swagger documentation for any new or modified endpoints.
+9. Follow the established naming conventions and code style of the project.
+
+By following these guidelines, you can seamlessly extend the boilerplate with new features while maintaining code quality and consistency.
