@@ -11,10 +11,6 @@ import * as compression from 'compression';
 import helmet from 'helmet';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 
-import swaggerUi from 'swagger-ui-express';
-import YAML from 'yaml';
-import { convertDocumentationToYaml } from './config/swagger/swagger-doc-generator';
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get<ConfigService<Config, true>>(ConfigService);
@@ -33,9 +29,6 @@ async function bootstrap() {
   }));
 
   app.use(compression());
-
-  const swaggerDocument = YAML.parse(convertDocumentationToYaml());
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
   app.enableCors({
     origin: configService.get('cors.origin', { infer: true }),
