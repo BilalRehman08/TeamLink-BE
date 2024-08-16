@@ -6,10 +6,14 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
-import { Config } from './config/config.interface';
+import { Config } from './common/interfaces/config.interface';
 import * as compression from 'compression';
 import helmet from 'helmet';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
+import { convertDocumentationToYaml } from './config/swagger/swagger-doc-generator';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,6 +33,9 @@ async function bootstrap() {
   }));
 
   app.use(compression());
+
+  const swaggerDocument = YAML.parse(convertDocumentationToYaml());
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
   app.enableCors({
     origin: configService.get('cors.origin', { infer: true }),
