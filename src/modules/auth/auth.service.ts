@@ -1,28 +1,66 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { UsersService } from '../users/users.service';
+import { CreateUserDto } from '../users/dto/create-user.dto';
 
 @Injectable()
 export class AuthService {
    constructor(
       private usersService: UsersService,
-      private jwtService: JwtService
+      private jwtService: JwtService,
    ) { }
 
-   async validateUser(username: string, password: string): Promise<any> {
-      const user = await this.usersService.findOne(username);
+   async validateUser(email: string, password: string): Promise<any> {
+      const user = await this.usersService.findByEmail(email);
       if (user && await bcrypt.compare(password, user.password)) {
          const { password, ...result } = user;
          return result;
       }
-      throw new UnauthorizedException();
+      return null;
    }
 
    async login(user: any) {
-      const payload = { username: user.username, sub: user.id };
+      const payload = { email: user.email, sub: user.id };
       return {
          access_token: this.jwtService.sign(payload),
       };
+   }
+
+   async googleLogin(req) {
+      if (!req.user) {
+         throw new UnauthorizedException('No user from Google');
+      }
+
+      const user = await this.usersService.findOrCreateUser({
+         email: req.user.email,
+         firstName: req.user.firstName,
+         lastName: req.user.lastName,
+         picture: req.user.picture,
+      });
+
+      return this.login(user);
+   }
+
+   async register(user: CreateUserDto) {
+      const existingUser = await this.usersService.findByEmail(user.email);
+      if (existingUser) {
+         throw new UnauthorizedException('User already exists');
+      }
+      const newUser = await this.usersService.create(user);
+      return this.login(newUser);
+   }
+
+   async validateToken(token: string) {
+      try {
+         const payload = this.jwtService.verify(token);
+         const user = await this.usersService.findOne(payload.sub);
+         if (!user) {
+            throw new UnauthorizedException('User not found');
+         }
+         return user;
+      } catch (error) {
+         throw new UnauthorizedException('Invalid token');
+      }
    }
 }
