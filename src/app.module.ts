@@ -11,6 +11,8 @@ import { UsersModule } from './modules/users/users.module';
 import { HealthModule } from './health/health.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
+import { DiscoveryModule } from '@nestjs/core';
+import { SwaggerService } from './common/services/swagger.service';
 
 @Module({
   imports: [
@@ -33,6 +35,7 @@ import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-prox
       }),
       inject: [ConfigService],
     }),
+    DiscoveryModule,
     WinstonModule.forRoot(loggerConfig),
     ThrottlerModule.forRoot([{
       ttl: 60,
@@ -43,6 +46,6 @@ import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-prox
     HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService, ThrottlerBehindProxyGuard],
+  providers: [AppService, ThrottlerBehindProxyGuard, SwaggerService],
 })
 export class AppModule { }
