@@ -10,7 +10,6 @@ import { Config } from './config/config.interface';
 import * as compression from 'compression';
 import helmet from 'helmet';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { setupSwagger } from './config/swagger.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -54,10 +53,6 @@ async function bootstrap() {
   app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
 
   app.useGlobalGuards(app.get(ThrottlerBehindProxyGuard));
-
-  if (process.env.NODE_ENV !== 'production') {
-    setupSwagger(app);
-  }
 
   const port = configService.get('port');
   await app.listen(port);
