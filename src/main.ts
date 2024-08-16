@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationError, ValidationPipe, BadRequestException } from '@nestjs/common';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -37,7 +37,16 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(new ValidationPipe({
+    exceptionFactory: (validationErrors: ValidationError[] = []) => {
+      const errors = validationErrors.map(error =>
+        Object.values(error.constraints || {}).map(message =>
+          `${error.property}: ${message}`
+        )
+      ).flat();
+      return new BadRequestException(errors);
+    },
+  }));
   app.useGlobalInterceptors(new TransformInterceptor());
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
 

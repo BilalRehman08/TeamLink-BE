@@ -27,26 +27,34 @@ export class AllExceptionsFilter implements ExceptionFilter {
          data: null,
          meta: {
             status: httpStatus,
-            message: this.getExceptionMessage(exception),
+            success: false,
+            errors: this.getExceptionErrors(exception),
             timestamp: new Date().toISOString(),
             path: httpAdapter.getRequestUrl(ctx.getRequest()),
          },
       };
 
       this.logger.error(
-         `Exception: ${responseBody.meta.message}`,
+         `Exception: ${JSON.stringify(responseBody.meta.errors)}`,
          exception instanceof Error ? exception.stack : '',
       );
 
       httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
    }
 
-   private getExceptionMessage(exception: unknown): string {
+   private getExceptionErrors(exception: unknown): string[] {
       if (exception instanceof HttpException) {
-         return exception.message;
+         const response = exception.getResponse();
+         if (typeof response === 'object' && 'message' in response) {
+            if (Array.isArray(response.message)) {
+               return response.message;
+            }
+            return [response.message as string];
+         }
+         return [exception.message];
       } else if (exception instanceof Error) {
-         return exception.message;
+         return [exception.message];
       }
-      return 'Internal server error';
+      return ['Internal server error'];
    }
 }

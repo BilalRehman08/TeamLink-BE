@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export interface Response<T> {
+   success: boolean;
    data: T;
    meta: {
       status: number;
@@ -26,6 +27,7 @@ export class TransformInterceptor<T> implements NestInterceptor<T, Response<T>> 
             const statusCode = response.statusCode;
 
             return {
+               success: true,
                data,
                meta: {
                   status: statusCode,
