@@ -6,7 +6,6 @@
 2. [Prerequisites](#prerequisites)
 3. [Getting Started](#getting-started)
    - [Local Setup](#local-setup)
-   - [Docker Setup](#docker-setup)
 4. [Project Structure](#project-structure)
 5. [Configuration](#configuration)
 6. [Database](#database)
@@ -35,8 +34,6 @@ Before you begin, ensure you have the following installed on your local machine:
 
 - Node.js (v14 or later)
 - npm (v6 or later)
-- Docker and Docker Compose (for containerized setup)
-- PostgreSQL (for local setup without Docker)
 
 ## Getting Started
 
@@ -65,20 +62,6 @@ Before you begin, ensure you have the following installed on your local machine:
 4. Start the application:
    npm run start:dev
    The application should now be running at `http://localhost:3000`.
-
-### Docker Setup
-
-1. Clone the repository and navigate to the project directory as described in the Local Setup.
-
-2. Create a `.env` file as described in the Local Setup.
-
-3. Build and start the Docker containers:
-   npm run docker:build
-   npm run docker:up
-4. The application should now be running at `http://localhost:3000`.
-
-5. To stop the containers:
-   npm run docker:down
 
 ## Project Structure
 
@@ -110,8 +93,6 @@ nestjs-boilerplate/
 ├── nest-cli.json
 ├── package.json
 ├── tsconfig.json
-├── docker-compose.yml
-├── Dockerfile
 └── README.md
 ```
 
@@ -126,8 +107,6 @@ nestjs-boilerplate/
 - `nest-cli.json`: NestJS CLI configuration
 - `package.json`: Project dependencies and scripts
 - `tsconfig.json`: TypeScript configuration
-- `docker-compose.yml`: Docker Compose configuration
-- `Dockerfile`: Docker configuration for the application
 
 ## Configuration
 
@@ -972,28 +951,6 @@ This command compiles your TypeScript code into JavaScript in the `dist/` direct
 ### Environment Variables
 
 Ensure all necessary environment variables are set in your production environment. Never commit sensitive information like database credentials or API keys to your repository.
-
-### Docker Deployment
-
-If you're using Docker, you can use the provided `Dockerfile` and `docker-compose.yml` for deployment.
-
-1. Build the Docker image:
-
-```bash
-docker build -t nestjs-boilerplate .
-```
-
-2. Run the container:
-
-```bash
-docker run -p 3000:3000 nestjs-boilerplate
-```
-
-3. For a full stack deployment with a database, use Docker Compose:
-
-```bash
-docker-compose up -d
-```
 
 ### Heroku Deployment
 
