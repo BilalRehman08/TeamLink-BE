@@ -698,3 +698,218 @@ Best Practices
 7. For complex schemas, consider using `@ApiExtraModels()` and `@ApiProperty({ type: () => YourType })`.
 
 By following these practices, you'll create comprehensive and user-friendly API documentation that will greatly assist developers consuming your API.
+
+## Testing
+
+This project uses Jest as the testing framework for unit and integration tests, and Supertest for end-to-end (e2e) tests.
+
+### Test Structure
+
+Tests are organized as follows:
+
+- Unit and integration tests are located next to the files they test, with a `.spec.ts` suffix.
+- E2E tests are located in the `test` directory in the project root.
+
+### Running Tests
+
+The following npm scripts are available for running tests:
+
+```bash
+# Run all tests
+npm run test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with coverage report
+npm run test:cov
+
+# Run e2e tests
+npm run test:e2e
+```
+
+### Unit Tests
+
+Unit tests focus on testing individual functions or classes in isolation. Here's an example of a unit test for a service:
+
+```typescript
+// users.service.spec.ts
+import { Test, TestingModule } from '@nestjs/testing';
+import { UsersService } from './users.service';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { User } from './entities/user.entity';
+
+describe('UsersService', () => {
+  let service: UsersService;
+  let mockRepository: any;
+
+  beforeEach(async () => {
+    mockRepository = {
+      find: jest.fn(),
+      findOne: jest.fn(),
+      save: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        {
+          provide: getRepositoryToken(User),
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    service = module.get<UsersService>(UsersService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  describe('findAll', () => {
+    it('should return an array of users', async () => {
+      const result = [{} as User];
+      mockRepository.find.mockResolvedValue(result);
+      expect(await service.findAll()).toBe(result);
+    });
+  });
+
+  // Add more test cases for other methods
+});
+```
+
+### Integration Tests
+
+Integration tests verify that different parts of the application work together correctly. Here's an example of an integration test for a controller:
+
+```typescript
+// users.controller.spec.ts
+import { Test, TestingModule } from '@nestjs/testing';
+import { UsersController } from './users.controller';
+import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+
+describe('UsersController', () => {
+  let controller: UsersController;
+  let service: UsersService;
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [UsersController],
+      providers: [
+        {
+          provide: UsersService,
+          useValue: {
+            create: jest.fn(),
+            findAll: jest.fn(),
+            findOne: jest.fn(),
+          },
+        },
+      ],
+    }).compile();
+
+    controller = module.get<UsersController>(UsersController);
+    service = module.get<UsersService>(UsersService);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('create', () => {
+    it('should create a new user', async () => {
+      const createUserDto: CreateUserDto = {
+        username: 'testuser',
+        email: 'test@example.com',
+        password: 'password123',
+      };
+      const createdUser = { id: 1, ...createUserDto };
+      jest.spyOn(service, 'create').mockResolvedValue(createdUser);
+
+      expect(await controller.create(createUserDto)).toBe(createdUser);
+      expect(service.create).toHaveBeenCalledWith(createUserDto);
+    });
+  });
+
+  // Add more test cases for other controller methods
+});
+```
+
+### E2E Tests
+
+E2E tests verify that the entire application works as expected from the client's perspective. Here's an example of an e2e test:
+
+```typescript
+// app.e2e-spec.ts
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import * as request from 'supertest';
+import { AppModule } from './../src/app.module';
+
+describe('AppController (e2e)', () => {
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+  });
+
+  it('/ (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/')
+      .expect(200)
+      .expect('Hello World!');
+  });
+
+  // Add more e2e test cases
+});
+```
+
+### Testing Best Practices
+
+1. Aim for high test coverage, but focus on critical paths and edge cases.
+2. Use descriptive test names that explain the expected behavior.
+3. Follow the Arrange-Act-Assert (AAA) pattern in your tests.
+4. Use mocks and stubs to isolate the unit under test.
+5. Keep tests independent and avoid shared state between tests.
+6. Use beforeEach and afterEach hooks for setup and teardown.
+7. For e2e tests, ensure your database is in a known state before each test.
+8. Use factories or fixtures to generate test data consistently.
+9. Test both successful scenarios and error cases.
+10. Regularly run your entire test suite to catch any regressions.
+
+### Continuous Integration
+
+Consider setting up a CI pipeline (e.g., using GitHub Actions) to run your tests automatically on every push or pull request. Here's a basic GitHub Actions workflow for running tests:
+
+```yaml
+name: Node.js CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v2
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '14'
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm test
+      - run: npm run test:e2e
+```
+
+This setup will help ensure the quality and reliability of your NestJS application as it grows and evolves.
