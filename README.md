@@ -49,6 +49,7 @@ Before you begin, ensure you have the following installed on your local machine:
    npm install
    ```
 3. Create a `.env` file in the project root and add the necessary environment variables:
+
    ```bash
    DB_HOST=localhost
    DB_PORT=5432
@@ -59,9 +60,37 @@ Before you begin, ensure you have the following installed on your local machine:
    JWT_EXPIRES_IN=1h
    CORS_ORIGIN=http://localhost:3000
    ```
-4. Start the application:
+
+4. Start PostgreSQL database locally in docker:
+
+   ```bash
+   npm run start:db
+   ```
+
+5. Update your `.env` file with the database connection details:
+
+   ```bash
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USERNAME=postgres
+   DB_PASSWORD=salman@4200
+   DB_NAME=boilerplate
+   ```
+
+6. Create Initial User Table:
+
+   ```bash
+    npm run migration:generate -- src/migrations/createUserTable
+    npm run migration:run
+   ```
+
+7. Now you can start the development server:
+
+   ```bash
    npm run start:dev
-   The application should now be running at `http://localhost:3000`.
+   ```
+
+The server should be running at `http://localhost:3000`.
 
 ## Project Structure
 
