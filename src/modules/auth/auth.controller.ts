@@ -15,8 +15,8 @@ export class AuthController {
    @UseGuards(AuthGuard('local'))
    @ApiOperation({ summary: 'User login' })
    @ApiResponse({ status: 200, description: 'Return JWT access token' })
-   async login(@Body() loginDto: LoginDto, @Req() req) {
-      return this.authService.login(req.user);
+   async login(@Body() loginDto: LoginDto) {
+      return this.authService.login(loginDto);
    }
 
    @Post('register')

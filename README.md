@@ -870,6 +870,38 @@ describe('AppController (e2e)', () => {
 });
 ```
 
+## API Response Format
+
+All API responses follow a consistent format:
+
+```json
+{
+  "data": {
+    // Response data goes here
+  },
+  "meta": {
+    "status": 200,
+    "message": "OK"
+  }
+}
+```
+
+### Error Responses
+
+Error responses follow the same format, with data set to null and appropriate status and message in the meta object:
+
+```json
+{
+  "data": null,
+  "meta": {
+    "status": 400,
+    "message": "Bad Request"
+  }
+}
+```
+
+This consistent format makes it easier to handle responses on the client side and provides a clear structure for both successful and error responses.
+
 ### Testing Best Practices
 
 1. Aim for high test coverage, but focus on critical paths and edge cases.

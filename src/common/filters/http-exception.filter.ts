@@ -12,22 +12,23 @@ export class HttpExceptionFilter implements ExceptionFilter {
    catch(exception: unknown, host: ArgumentsHost) {
       const ctx = host.switchToHttp();
       const response = ctx.getResponse<Response>();
-      const status =
-         exception instanceof HttpException
-            ? exception.getStatus()
-            : HttpStatus.INTERNAL_SERVER_ERROR;
 
-      const errorResponse = {
-         success: false,
-         error: {
-            code: status,
-            message:
-               exception instanceof HttpException
-                  ? exception.message
-                  : 'Internal server error',
-         },
-      };
+      let status = HttpStatus.INTERNAL_SERVER_ERROR;
+      let message = 'Internal server error';
 
-      response.status(status).json(errorResponse);
+      if (exception instanceof HttpException) {
+         status = exception.getStatus();
+         message = exception.message;
+      }
+
+      response
+         .status(status)
+         .json({
+            data: null,
+            meta: {
+               status,
+               message,
+            },
+         });
    }
 }
