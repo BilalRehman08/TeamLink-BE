@@ -577,7 +577,7 @@ http://localhost:3000/api
 
 To properly document your API, use Swagger decorators in your controllers and DTOs.
 
-#### Controller Documentation
+### Controller Documentation
 
 Use `@ApiTags()`, `@ApiOperation()`, and `@ApiResponse()` decorators to document your controllers:
 
@@ -597,7 +597,7 @@ export class UsersController {
 }
 ```
 
-#### DTO Documentation
+### DTO Documentation
 
 Use `@ApiProperty()` to document properties in your DTOs:
 
@@ -622,7 +622,7 @@ export class CreateUserDto {
 }
 ```
 
-#### Authentication in Swagger
+### Authentication in Swagger
 
 To enable authentication in Swagger UI:
 
@@ -641,7 +641,7 @@ getProfile(@Request() req) {
 }
 ```
 
-#### Grouping Endpoints
+### Grouping Endpoints
 
 Use `@ApiTags()` to group related endpoints in the Swagger UI:
 
@@ -659,7 +659,7 @@ export class AuthController {
 }
 ```
 
-#### Documenting Request Bodies
+### Documenting Request Bodies
 
 For POST and PUT requests, document the request body using `@ApiBody()`:
 
@@ -673,7 +673,7 @@ create(@Body() createUserDto: CreateUserDto) {
 }
 ```
 
-#### Documenting Query Parameters
+### Documenting Query Parameters
 
 For GET requests with query parameters, use `@ApiQuery()`:
 
