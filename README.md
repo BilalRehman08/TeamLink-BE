@@ -1373,3 +1373,105 @@ npm run test
 9. Follow the established naming conventions and code style of the project.
 
 By following these guidelines, you can seamlessly extend the boilerplate with new features while maintaining code quality and consistency.
+
+## Best Practices
+
+Following these best practices will help maintain code quality and consistency across the project:
+
+1. **Code Style**: Follow the ESLint and Prettier configurations provided in the project. Run `npm run lint` regularly to ensure your code adheres to the style guide.
+
+2. **Naming Conventions**:
+
+   - Use PascalCase for class names (e.g., `UserService`)
+   - Use camelCase for method names and variables (e.g., `getUserById`)
+   - Use kebab-case for file names (e.g., `user-service.ts`)
+
+3. **Module Organization**: Keep related functionality together in modules. Each module should have its own directory with controllers, services, entities, and DTOs.
+
+4. **Dependency Injection**: Utilize NestJS's dependency injection system. Avoid creating instances of classes directly with `new`.
+
+5. **Configuration**: Use the ConfigService for accessing environment variables and configuration values.
+
+6. **Error Handling**: Use custom exception filters for consistent error responses across the application.
+
+7. **Validation**: Always validate incoming data using DTOs and class-validator decorators.
+
+8. **Logging**: Use the provided logger instead of console.log for better log management in production.
+
+9. **Testing**: Maintain high test coverage. Write unit tests for services and controllers, and e2e tests for API endpoints.
+
+10. **Documentation**: Keep API documentation up-to-date using Swagger decorators.
+
+11. **Security**: Follow security best practices, including input sanitization, using HTTPS, implementing rate limiting, and keeping dependencies up-to-date.
+
+12. **Performance**: Optimize database queries, implement caching where appropriate, and be mindful of the performance impact of your code changes.
+
+## Troubleshooting
+
+Here are solutions to some common issues you might encounter:
+
+1. **Unable to connect to the database**:
+
+   - Check if your database is running
+   - Verify the database credentials in your .env file
+   - Ensure your IP is whitelisted if using a remote database
+
+2. **Migrations are not running**:
+
+   - Make sure you have compiled your TypeScript files (`npm run build`)
+   - Check if your migration files are in the correct directory
+   - Verify that the migration scripts in package.json are correct
+
+3. **JWT authentication not working**:
+
+   - Ensure the JWT_SECRET in your .env file is set correctly
+   - Check if the token is being sent in the Authorization header as a Bearer token
+
+4. **Swagger documentation not showing all endpoints**:
+
+   - Verify that you have decorated your controllers and DTOs with the appropriate Swagger decorators
+
+5. **Tests are failing**:
+   - Make sure your test database is set up correctly
+   - Check if all required environment variables are set in your test environment
+
+If you encounter any issues not listed here, please check the existing issues in the GitHub repository or create a new one.
+
+## Contributing
+
+Contributions to this project are welcome! Here's how you can contribute:
+
+1. Fork the repository
+2. Create a new branch (`git checkout -b feature/AmazingFeature`)
+3. Make your changes
+4. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+5. Push to the branch (`git push origin feature/AmazingFeature`)
+6. Open a Pull Request
+
+Please ensure your code adheres to the existing style guidelines and includes appropriate tests.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+
+MIT License
+
+Copyright (c) [year] [fullname]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
