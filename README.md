@@ -374,3 +374,165 @@ export class YourEntity {
 3. Test your migrations thoroughly before applying them to production.
 4. Use seeding for setting up initial data, but be cautious about running seeds in production environments.
 5. Use TypeORM's query builder or raw queries for complex database operations that are difficult to express with the ORM.
+
+## Authentication and Authorization
+
+This project uses JWT (JSON Web Tokens) for authentication and a role-based access control system for authorization.
+
+### Authentication
+
+Authentication is handled by the `AuthModule` located in `src/modules/auth`.
+
+#### JWT Configuration
+
+JWT configuration is managed through environment variables. Ensure your `.env` file includes:
+
+```bash
+JWT_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=1h
+```
+
+#### Auth Controller
+
+The `AuthController` (`src/modules/auth/auth.controller.ts`) handles login requests:
+
+```typescript
+@Controller('auth')
+export class AuthController {
+  constructor(private authService: AuthService) {}
+
+  @Post('login')
+  async login(@Body() loginDto: LoginDto) {
+    return this.authService.login(loginDto);
+  }
+}
+```
+
+## Auth Service
+
+The `AuthService` (`src/modules/auth/auth.service.ts`) is responsible for validating user credentials and generating JWT tokens:
+
+```typescript
+@Injectable()
+export class AuthService {
+  constructor(
+    private usersService: UsersService,
+    private jwtService: JwtService,
+  ) {}
+
+  async validateUser(username: string, password: string): Promise<any> {
+    const user = await this.usersService.findOne(username);
+    if (user && (await bcrypt.compare(password, user.password))) {
+      const { password, ...result } = user;
+      return result;
+    }
+    return null;
+  }
+
+  async login(user: any) {
+    const payload = { username: user.username, sub: user.userId };
+    return {
+      access_token: this.jwtService.sign(payload),
+    };
+  }
+}
+```
+
+## Authorization
+
+Authorization is implemented using Guards and custom decorators.
+
+### Role-Based Access Control
+
+Roles are defined in `src/modules/users/enums/role.enum.ts`:
+
+```typescript
+export enum Role {
+  USER = 'user',
+  ADMIN = 'admin',
+}
+```
+
+### Role Guard
+
+A custom `@Roles()` decorator is defined in `src/common/decorators/roles.decorator.ts`:
+
+```typescript
+import { SetMetadata } from '@nestjs/common';
+import { Role } from '../../modules/users/enums/role.enum';
+
+export const ROLES_KEY = 'roles';
+export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
+```
+
+### Role Guard
+
+The `RolesGuard` (`src/common/guards/roles.guard.ts`) checks if the user has the required role:
+
+```typescript
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const requiredRoles = this.reflector.getAllAndOverride<Role[]>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!requiredRoles) {
+      return true;
+    }
+    const { user } = context.switchToHttp().getRequest();
+    return requiredRoles.some((role) => user.roles?.includes(role));
+  }
+}
+```
+
+## Using Authentication and Authorization
+
+To protect a route and require authentication:
+
+```typescript
+@UseGuards(JwtAuthGuard)
+@Get('profile')
+getProfile(@Request() req) {
+  return req.user;
+}
+```
+
+To require a specific role:
+
+```typescript
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN)
+@Get('admin-only')
+adminOnly() {
+  return 'This route is only for admins';
+}
+```
+
+## Implementing Authentication in New Modules
+
+1. Import the `AuthModule` in your new module:
+
+```typescript
+import { AuthModule } from '../auth/auth.module';
+
+@Module({
+  imports: [AuthModule],
+  // ...
+})
+export class YourNewModule {}
+```
+
+2. Use the `JwtAuthGuard` and `RolesGuard` as needed in your controllers.
+
+## Best Practices
+
+1. Always use HTTPS in production to protect JWT tokens in transit.
+2. Keep JWT expiration times short and implement a refresh token strategy for long-lived sessions.
+3. Store hashed passwords, never plain text.
+4. Implement rate limiting on login routes to prevent brute-force attacks.
+5. Use principle of least privilege: assign the minimum required roles for each operation.
+6. Regularly audit and update user roles.
+7. Implement logout by blacklisting tokens on the server side if immediate logout is required.
