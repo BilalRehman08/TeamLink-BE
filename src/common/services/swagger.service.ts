@@ -16,7 +16,7 @@ export class SwaggerService {
    setupSwagger(app: any) {
       const options = new DocumentBuilder()
          .setTitle('NestJS API')
-         .setDescription('API Description')
+         .setDescription('NestJs Boilerplate API')
          .setVersion('1.0')
          .addBearerAuth()
          .build();
@@ -25,7 +25,7 @@ export class SwaggerService {
 
       this.enhanceSwaggerDocument(document);
 
-      SwaggerModule.setup('api', app, document);
+      SwaggerModule.setup('api-docs', app, document);
    }
 
    private enhanceSwaggerDocument(document: any) {
