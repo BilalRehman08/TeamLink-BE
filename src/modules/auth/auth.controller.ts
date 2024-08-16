@@ -2,7 +2,9 @@ import { Controller, Get, Post, UseGuards, Req, Body } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import { CreateUserDto } from '../users/dto/create-user.dto';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
+import { ValidateTokenDto } from './dto/validate-token.dto';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -13,15 +15,15 @@ export class AuthController {
    @UseGuards(AuthGuard('local'))
    @ApiOperation({ summary: 'User login' })
    @ApiResponse({ status: 200, description: 'Return JWT access token' })
-   async login(@Req() req) {
+   async login(@Body() loginDto: LoginDto, @Req() req) {
       return this.authService.login(req.user);
    }
 
    @Post('register')
    @ApiOperation({ summary: 'User registration' })
    @ApiResponse({ status: 201, description: 'The user has been successfully created.' })
-   async register(@Body() createUserDto: CreateUserDto) {
-      return this.authService.register(createUserDto);
+   async register(@Body() registerDto: RegisterDto) {
+      return this.authService.register(registerDto);
    }
 
    @Get('google')
@@ -50,7 +52,7 @@ export class AuthController {
    @ApiOperation({ summary: 'Validate JWT token' })
    @ApiResponse({ status: 200, description: 'Token is valid' })
    @ApiResponse({ status: 401, description: 'Invalid token' })
-   async validateToken(@Body('token') token: string) {
-      return this.authService.validateToken(token);
+   async validateToken(@Body() validateTokenDto: ValidateTokenDto) {
+      return this.authService.validateToken(validateTokenDto.token);
    }
 }

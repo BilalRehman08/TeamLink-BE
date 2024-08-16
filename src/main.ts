@@ -10,6 +10,8 @@ import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-prox
 import { Config } from './config/config.interface';
 import * as compression from 'compression';
 import helmet from 'helmet';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -37,6 +39,8 @@ async function bootstrap() {
   });
 
   app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalFilters(new HttpExceptionFilter());
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
 
   const httpAdapter = app.get(HttpAdapterHost);
@@ -52,6 +56,20 @@ async function bootstrap() {
       .addBearerAuth()
       .build();
     const document = SwaggerModule.createDocument(app, config);
+    document.components.schemas['ApiResponse'] = {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        data: { type: 'object' },
+        error: {
+          type: 'object',
+          properties: {
+            code: { type: 'number' },
+            message: { type: 'string' },
+          },
+        },
+      },
+    };
     SwaggerModule.setup('api', app, document);
   }
 

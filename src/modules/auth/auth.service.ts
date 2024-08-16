@@ -1,8 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { CreateUserDto } from '../users/dto/create-user.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
@@ -17,7 +17,7 @@ export class AuthService {
          const { password, ...result } = user;
          return result;
       }
-      return null;
+      throw new UnauthorizedException('Invalid credentials');
    }
 
    async login(user: any) {
@@ -42,12 +42,12 @@ export class AuthService {
       return this.login(user);
    }
 
-   async register(user: CreateUserDto) {
-      const existingUser = await this.usersService.findByEmail(user.email);
+   async register(registerDto: RegisterDto) {
+      const existingUser = await this.usersService.findByEmail(registerDto.email);
       if (existingUser) {
-         throw new UnauthorizedException('User already exists');
+         throw new BadRequestException('User already exists');
       }
-      const newUser = await this.usersService.create(user);
+      const newUser = await this.usersService.create(registerDto);
       return this.login(newUser);
    }
 
@@ -58,7 +58,7 @@ export class AuthService {
          if (!user) {
             throw new UnauthorizedException('User not found');
          }
-         return user;
+         return { valid: true, user };
       } catch (error) {
          throw new UnauthorizedException('Invalid token');
       }
