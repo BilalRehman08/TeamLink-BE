@@ -913,3 +913,185 @@ jobs:
 ```
 
 This setup will help ensure the quality and reliability of your NestJS application as it grows and evolves.
+
+## Deployment
+
+This section covers how to deploy your NestJS application to various environments.
+
+### Preparing for Deployment
+
+Before deploying, ensure you have:
+
+1. Set up environment-specific configuration files
+2. Run and passed all tests
+3. Built the application for production
+4. Set up a production-ready database
+
+### Building for Production
+
+To build your application for production, run:
+
+```bash
+npm run build
+```
+
+This command compiles your TypeScript code into JavaScript in the `dist/` directory.
+
+### Environment Variables
+
+Ensure all necessary environment variables are set in your production environment. Never commit sensitive information like database credentials or API keys to your repository.
+
+### Docker Deployment
+
+If you're using Docker, you can use the provided `Dockerfile` and `docker-compose.yml` for deployment.
+
+1. Build the Docker image:
+
+```bash
+docker build -t nestjs-boilerplate .
+```
+
+2. Run the container:
+
+```bash
+docker run -p 3000:3000 nestjs-boilerplate
+```
+
+3. For a full stack deployment with a database, use Docker Compose:
+
+```bash
+docker-compose up -d
+```
+
+### Heroku Deployment
+
+To deploy to Heroku:
+
+1. Create a new Heroku app:
+
+```bash
+heroku create
+```
+
+2. Set up environment variables:
+
+```bash
+heroku config:set NODE_ENV=production
+heroku config:set DB_HOST=your_db_host
+heroku config:set DB_PORT=your_db_port
+heroku config:set DB_USERNAME=your_db_username
+heroku config:set DB_PASSWORD=your_db_password
+heroku config:set DB_NAME=your_db_name
+heroku config:set JWT_SECRET=your_jwt_secret
+```
+
+3. Push to Heroku:
+
+```bash
+git push heroku main
+```
+
+### AWS Elastic Beanstalk Deployment
+
+To deploy to AWS Elastic Beanstalk:
+
+1. Install the EB CLI:
+
+```bash
+pip install awsebcli
+```
+
+2. Initialize your EB project:
+
+```bash
+eb init
+```
+
+3. Create an environment:
+
+```bash
+eb create
+```
+
+4. Deploy your application:
+
+```bash
+eb deploy
+```
+
+Remember to set up environment variables in the Elastic Beanstalk console.
+
+### Continuous Deployment
+
+Consider setting up a CD pipeline to automate your deployment process. Here's an example using GitHub Actions for Heroku deployment:
+
+```yaml
+name: Deploy to Heroku
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: akhileshns/heroku-deploy@v3.12.12
+        with:
+          heroku_api_key: ${{secrets.HEROKU_API_KEY}}
+          heroku_app_name: 'your-app-name'
+          heroku_email: 'your-email@example.com'
+```
+
+### Database Migrations in Production
+
+Always run database migrations as part of your deployment process:
+
+```bash
+npm run migration:run
+```
+
+For Heroku, you can add this to your `Procfile`:
+
+```
+release: npm run migration:run
+web: npm run start:prod
+```
+
+### Monitoring and Logging
+
+Set up monitoring and logging for your production application. Consider using services like:
+
+- New Relic for application monitoring
+- Sentry for error tracking
+- ELK stack (Elasticsearch, Logstash, Kibana) for log management
+
+### SSL/TLS Configuration
+
+Always use HTTPS in production. If you're using a reverse proxy like Nginx, configure SSL/TLS there. For services like Heroku, SSL is often handled automatically.
+
+### Production Checklist
+
+Before going live, ensure you've:
+
+1. Set up proper logging and monitoring
+2. Configured error handling and reporting
+3. Set up database backups
+4. Implemented rate limiting and other security measures
+5. Optimized your application for performance
+6. Set up alerts for critical errors or performance issues
+7. Documented your deployment process
+8. Tested your application thoroughly in a staging environment
+
+### Scaling
+
+As your application grows, consider:
+
+1. Implementing caching (e.g., Redis)
+2. Setting up a load balancer
+3. Implementing horizontal scaling (multiple instances of your app)
+4. Optimizing database queries and indexing
+
+Remember, deployment configurations can vary greatly depending on your specific needs and chosen platform. Always refer to the official documentation of your hosting provider for the most up-to-date and accurate information.
