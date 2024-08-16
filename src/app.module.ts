@@ -12,7 +12,6 @@ import { HealthModule } from './health/health.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { DiscoveryModule } from '@nestjs/core';
-import { SwaggerService } from './common/services/swagger.service';
 
 @Module({
   imports: [
@@ -46,6 +45,6 @@ import { SwaggerService } from './common/services/swagger.service';
     HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService, ThrottlerBehindProxyGuard, SwaggerService],
+  providers: [AppService, ThrottlerBehindProxyGuard],
 })
 export class AppModule { }
