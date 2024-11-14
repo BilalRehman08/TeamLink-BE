@@ -1,37 +1,40 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity()
+@Entity("users")
 export class User {
-   @ApiProperty()
-   @PrimaryGeneratedColumn()
-   id: number;
+   @PrimaryGeneratedColumn('uuid')
+   id: string;
 
-   @ApiProperty()
    @Column({ unique: true })
    email: string;
 
-   @ApiProperty()
    @Column({ nullable: true })
-   password: string;
+   googleId: string;
 
-   @ApiProperty()
    @Column()
    firstName: string;
 
-   @ApiProperty()
-   @Column()
+   @Column({ nullable: true })
    lastName: string;
 
-   @ApiProperty()
    @Column({ nullable: true })
    picture: string;
 
-   @ApiProperty()
-   @CreateDateColumn()
-   createdAt: Date;
+   @Column({ nullable: true })
+   activeSubscriptionId: string;
 
-   @ApiProperty()
+   @Column({ nullable: true })
+   password: string;
+
+   @Column({ nullable: true })
+   lastLoginAt: Date;
+
+   @Column({ nullable: true })
+   emailVerifiedAt: Date
+
+   @CreateDateColumn()
+   createdAt: Date
+
    @UpdateDateColumn()
    updatedAt: Date;
-}
+}  

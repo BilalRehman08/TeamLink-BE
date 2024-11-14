@@ -7,7 +7,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { GoogleStrategy } from './strategies/google.strategy';
-import { LocalStrategy } from './strategies/local.strategy';
+import { EmailService } from 'src/common/services/email.service';
 
 @Module({
   imports: [
@@ -23,7 +23,12 @@ import { LocalStrategy } from './strategies/local.strategy';
     }),
     ConfigModule,
   ],
-  providers: [AuthService, JwtStrategy, GoogleStrategy, LocalStrategy],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    GoogleStrategy,
+    EmailService
+  ],
   controllers: [AuthController],
   exports: [AuthService],
 })

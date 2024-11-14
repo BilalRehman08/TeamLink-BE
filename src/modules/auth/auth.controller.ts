@@ -1,45 +1,62 @@
-import { Controller, Get, Post, UseGuards, Req, Body } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Controller, Post, Body, UnauthorizedException, Get, Query } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
-import { ValidateTokenDto } from './dto/validate-token.dto';
 import { ApiTags } from '@nestjs/swagger';
+import { EmailService } from 'src/common/services/email.service';
+import { SignupDto } from './dto/signup.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-   constructor(private authService: AuthService) { }
+   constructor(
+      private authService: AuthService,
+      private emailService: EmailService
+   ) { }
 
-   @Post('login')
-   @UseGuards(AuthGuard('local'))
-   async login(@Body() loginDto: LoginDto) {
-      return this.authService.login(loginDto);
+   @Post('google')
+   async googleLogin(@Body() googleUserData: any) {
+      try {
+         const { user, isNewUser } = await this.authService.validateGoogleUser(googleUserData);
+         if (isNewUser) {
+            await this.emailService.sendWelcomeEmail(user.email, user.firstName);
+         }
+         return this.authService.login(user);
+      } catch (error) {
+         throw new UnauthorizedException(error.message);
+      }
    }
 
-   @Post('register')
-   async register(@Body() registerDto: RegisterDto) {
-      return this.authService.register(registerDto);
+   @Post('signup')
+   async signup(@Body() signupDto: SignupDto) {
+      return await this.authService.signup(signupDto);
    }
 
-   @Get('google')
-   @UseGuards(AuthGuard('google'))
-   async googleAuth(@Req() req) { }
-
-   @Get('google/callback')
-   @UseGuards(AuthGuard('google'))
-   googleAuthRedirect(@Req() req) {
-      return this.authService.googleLogin(req);
+   @Post('signin')
+   async signin(@Body() loginDto: { email: string; password: string }) {
+      try {
+         return await this.authService.loginWithEmail(loginDto.email, loginDto.password);
+      } catch (error) {
+         throw new UnauthorizedException(error.message);
+      }
    }
 
-   @Get('profile')
-   @UseGuards(AuthGuard('jwt'))
-   getProfile(@Req() req) {
-      return req.user;
+   @Get('verify')
+   async verifyEmail(@Query('token') token: string) {
+      try {
+         return await this.authService.validateMagicLink(token);
+      } catch (error) {
+         throw new UnauthorizedException(error.message);
+      }
    }
 
-   @Post('validate')
-   async validateToken(@Body() validateTokenDto: ValidateTokenDto) {
-      return this.authService.validateToken(validateTokenDto.token);
+   @Post('forgot-password')
+   async forgotPassword(@Body('email') email: string) {
+      await this.authService.forgotPassword(email);
+      return { message: 'Password reset email sent' };
+   }
+
+   @Post('reset-password')
+   async resetPassword(@Body() resetPasswordDto: { token: string, newPassword: string }) {
+      await this.authService.resetPassword(resetPasswordDto.token, resetPasswordDto.newPassword);
+      return { message: 'Password has been reset' };
    }
 }

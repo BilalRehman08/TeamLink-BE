@@ -2,8 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -13,20 +11,14 @@ export class UsersService {
       private usersRepository: Repository<User>,
    ) { }
 
-   async create(createUserDto: CreateUserDto): Promise<User> {
-      const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
-      const user = this.usersRepository.create({
-         ...createUserDto,
-         password: hashedPassword,
-      });
-      return this.usersRepository.save(user);
+   async create(userData: Partial<User>): Promise<User> {
+      if (userData.password) {
+         userData.password = await bcrypt.hash(userData.password, 10);
+      }
+      return this.usersRepository.save(userData);
    }
 
-   async findAll(): Promise<User[]> {
-      return this.usersRepository.find();
-   }
-
-   async findOne(id: number): Promise<User> {
+   async findOne(id: string): Promise<User> {
       const user = await this.usersRepository.findOne({ where: { id } });
       if (!user) {
          throw new NotFoundException(`User with ID "${id}" not found`);
@@ -34,30 +26,51 @@ export class UsersService {
       return user;
    }
 
-   async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
-      const user = await this.findOne(id);
-      if (updateUserDto.password) {
-         updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
-      }
-      Object.assign(user, updateUserDto);
-      return this.usersRepository.save(user);
+   async findAll(): Promise<User[]> {
+      return this.usersRepository.find();
    }
 
-   async remove(id: number): Promise<void> {
-      const user = await this.findOne(id);
-      await this.usersRepository.remove(user);
-   }
-
-   async findOrCreateUser(userData: Partial<User>): Promise<User> {
-      let user = await this.usersRepository.findOne({ where: { email: userData.email } });
+   async findMe(id: string): Promise<User> {
+      const user = await this.usersRepository.findOne({ where: { id } });
       if (!user) {
-         user = this.usersRepository.create(userData);
-         await this.usersRepository.save(user);
+         throw new NotFoundException(`User with ID "${id}" not found`);
       }
+
+      delete user.password;
+
       return user;
    }
 
    async findByEmail(email: string): Promise<User | undefined> {
       return this.usersRepository.findOne({ where: { email } });
+   }
+
+   async update(id: string, userData: Partial<User>): Promise<User> {
+      const user = await this.findOne(id);
+
+      if (!user) {
+         throw new NotFoundException(`User with ID "${id}" not found`);
+      }
+
+      // Hash password if it's being updated
+      if (userData.password) {
+         userData.password = await bcrypt.hash(userData.password, 10);
+      }
+
+      // Remove any undefined fields
+      Object.keys(userData).forEach(key => userData[key] === undefined && delete userData[key]);
+
+      await this.usersRepository.update(id, userData);
+
+      // Fetch and return updated user (excluding password)
+      const updatedUser = await this.usersRepository.findOne({ where: { id } });
+      delete updatedUser.password;
+
+      return updatedUser;
+   }
+
+   async remove(id: string): Promise<void> {
+      const user = await this.findOne(id);
+      await this.usersRepository.remove(user);
    }
 }
