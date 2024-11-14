@@ -1,12 +1,6 @@
 export interface Config {
    port: number;
-   database: {
-      host: string;
-      port: number;
-      username: string;
-      password: string;
-      name: string;
-   };
+   databaseurl: string;
    jwt: {
       secret: string;
       expiresIn: string;

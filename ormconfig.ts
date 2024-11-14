@@ -1,16 +1,18 @@
 import { DataSource } from 'typeorm';
-import * as dotenv from 'dotenv';
+import { ConfigService } from '@nestjs/config';
+import { config } from 'dotenv';
 
-dotenv.config();
+config();
+
+const configService = new ConfigService();
 
 export default new DataSource({
    type: 'postgres',
-   host: process.env.DB_HOST || 'localhost',
-   port: parseInt(process.env.DB_PORT, 10) || 5432,
-   username: process.env.DB_USERNAME || 'postgres',
-   password: process.env.DB_PASSWORD || 'postgres',
-   database: process.env.DB_NAME || 'nestjs_boilerplate',
-   entities: ['src/**/*.entity{.ts,.js}'],
-   migrations: ['src/migrations/*{.ts,.js}'],
-   synchronize: false,
+   url: configService.get('DATABASE_URL'),
+   entities: ['dist/**/*.entity{.ts,.js}'],
+   migrations: ['dist/migrations/*{.ts,.js}'],
+   ssl: {
+      rejectUnauthorized: false,
+   },
+   useUTC: true,
 });

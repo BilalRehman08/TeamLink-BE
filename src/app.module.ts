@@ -12,6 +12,8 @@ import { HealthModule } from './health/health.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { DiscoveryModule } from '@nestjs/core';
+import { BullModule } from '@nestjs/bull';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -23,16 +25,21 @@ import { DiscoveryModule } from '@nestjs/core';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        host: configService.get('database.host'),
-        port: configService.get('database.port'),
-        username: configService.get('database.username'),
-        password: configService.get('database.password'),
-        database: configService.get('database.name'),
+        url: configService.get('DATABASE_URL'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: false,
-        migrationsRun: true,
+        ssl: {
+          rejectUnauthorized: false,
+        },
+        logging: ['error']
       }),
       inject: [ConfigService],
+    }),
+    BullModule.forRoot({
+      redis: {
+        host: 'localhost',
+        port: 6379,
+      },
     }),
     DiscoveryModule,
     WinstonModule.forRoot(loggerConfig),
@@ -40,6 +47,7 @@ import { DiscoveryModule } from '@nestjs/core';
       ttl: 60,
       limit: 10,
     }]),
+    ScheduleModule.forRoot(),
     AuthModule,
     UsersModule,
     HealthModule,

@@ -1,21 +1,52 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationError, ValidationPipe, BadRequestException } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { ValidationError, ValidationPipe, BadRequestException, ClassSerializerInterceptor, INestApplication } from '@nestjs/common';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
-import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
-import { Config } from './common/interfaces/config.interface';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as compression from 'compression';
 import helmet from 'helmet';
+
+import { AppModule } from './app.module';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Config } from './common/interfaces/config.interface';
+import { IoAdapter } from '@nestjs/platform-socket.io';
+import { AuthExceptionFilter } from './common/filters/auth-exception.filter';
+import * as express from 'express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    logger: ["debug", "error", "warn", "log", "fatal", "verbose"]
+  });
+
+  app.use('/billing/webhook', express.raw({ type: 'application/json' }));
+
   const configService = app.get<ConfigService<Config, true>>(ConfigService);
 
+  // Security
+  setupSecurity(app, configService);
+
+  // Global pipes and interceptors
+  setupGlobalPipesAndInterceptors(app);
+
+  // Logging and error handling
+  setupLoggingAndErrorHandling(app);
+
+  // Websocket setup
+  app.useWebSocketAdapter(new IoAdapter(app));
+
+  // Swagger documentation
+  setupSwagger(app);
+
+  const port = configService.get('port');
+  await app.listen(port);
+
+  app.useGlobalFilters(new AllExceptionsFilter(app.get(HttpAdapterHost)));
+}
+
+function setupSecurity(app: INestApplication<any>, configService: ConfigService<Config, true>) {
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
@@ -32,10 +63,16 @@ async function bootstrap() {
   app.use(compression());
 
   app.enableCors({
-    origin: configService.get('cors.origin', { infer: true }),
+    origin: "*",
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
+
+  app.useGlobalGuards(app.get(ThrottlerBehindProxyGuard));
+}
+
+function setupGlobalPipesAndInterceptors(app: INestApplication<any>) {
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   app.useGlobalPipes(new ValidationPipe({
     exceptionFactory: (validationErrors: ValidationError[] = []) => {
@@ -47,14 +84,27 @@ async function bootstrap() {
       return new BadRequestException(errors);
     },
   }));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+
   app.useGlobalInterceptors(new TransformInterceptor());
+}
+
+function setupLoggingAndErrorHandling(app: INestApplication<any>) {
   app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
 
-  const httpAdapter = app.get(HttpAdapterHost);
-  app.useGlobalFilters(new AllExceptionsFilter(httpAdapter));
+  app.useGlobalFilters(
+    new AllExceptionsFilter(app.get(HttpAdapterHost)),
+    new AuthExceptionFilter()
+  );
+}
 
-  app.useGlobalGuards(app.get(ThrottlerBehindProxyGuard));
-
+function setupSwagger(app: INestApplication<any>) {
   const options = new DocumentBuilder()
     .setTitle('API')
     .setDescription('API docs')
@@ -64,8 +114,6 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, options);
   SwaggerModule.setup('docs', app, document);
-
-  const port = configService.get('port');
-  await app.listen(port);
 }
+
 bootstrap();
