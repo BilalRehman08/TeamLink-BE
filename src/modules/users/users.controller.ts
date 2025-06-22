@@ -1,10 +1,10 @@
-import { Controller, Post, Body, UseGuards, Get, Req, Patch } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Patch } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { Request } from 'express';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UserId } from '../../common/decorators/user.decorator';
 
 @ApiTags('Users')
 @Controller('users')
@@ -81,8 +81,8 @@ export class UsersController {
       status: 404,
       description: 'Not Found - User not found'
    })
-   me(@Req() req: Request) {
-      return this.usersService.findMe(req.user['id']);
+   me(@UserId() userId: string) {
+      return this.usersService.findMe(userId);
    }
 
    @UseGuards(JwtAuthGuard)
@@ -131,7 +131,7 @@ export class UsersController {
       status: 409,
       description: 'Conflict - Email already exists (if email is being updated)'
    })
-   async updateMe(@Req() req: Request, @Body() updateUserDto: UpdateUserDto) {
-      return this.usersService.update(req.user['id'], updateUserDto);
+   async updateMe(@UserId() userId: string, @Body() updateUserDto: UpdateUserDto) {
+      return this.usersService.update(userId, updateUserDto);
    }
 }
