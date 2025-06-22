@@ -16,12 +16,49 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 import { AuthExceptionFilter } from './common/filters/auth-exception.filter';
 import * as express from 'express';
 
+import { WinstonModule } from 'nest-winston';
+import * as winston from 'winston';
+import { RequestLoggingInterceptor } from './common/interceptors/request-logging.interceptor';
+
+import * as bodyParser from 'body-parser';
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    logger: ["debug", "error", "warn", "log", "fatal", "verbose"]
+  const logger = WinstonModule.createLogger({
+    transports: [
+      new winston.transports.Console({
+        level: 'debug',
+        format: winston.format.combine(
+          winston.format.timestamp(),
+          winston.format.ms(),
+          winston.format.colorize(),
+          winston.format.printf(({ context, level, timestamp, message, ...meta }) => {
+            const contextName = typeof context === 'object' ?
+              (context.constructor?.name || 'Unknown') :
+              context;
+            const contextStr = contextName ? `[${contextName}] ` : '';
+            const metaStr = Object.keys(meta).length ?
+              ` ${JSON.stringify(meta, null, 2)}` :
+              '';
+            return `${timestamp} ${contextStr}${level}: ${message}${metaStr}`;
+          }),
+        ),
+      }),
+    ],
+    level: 'debug',
+    defaultMeta: {
+      service: 'backend-api'
+    },
   });
 
-  app.use('/billing/webhook', express.raw({ type: 'application/json' }));
+  const app = await NestFactory.create(AppModule, {
+    logger: logger,
+    bufferLogs: true,
+  });
+
+  app.use('/billing/webhook', bodyParser.raw({ type: 'application/json' }));
+
+  app.use(express.json({ limit: '10mb' }));
+  app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
   const configService = app.get<ConfigService<Config, true>>(ConfigService);
 
@@ -39,6 +76,10 @@ async function bootstrap() {
 
   // Swagger documentation
   setupSwagger(app);
+
+  app.useLogger(logger);
+
+  app.useGlobalInterceptors(new RequestLoggingInterceptor(app.get(Reflector)));
 
   const port = configService.get('port');
   await app.listen(port);
@@ -106,14 +147,23 @@ function setupLoggingAndErrorHandling(app: INestApplication<any>) {
 
 function setupSwagger(app: INestApplication<any>) {
   const options = new DocumentBuilder()
-    .setTitle('API')
-    .setDescription('API docs')
+    .setTitle('NestJS Backend API')
+    .setDescription('API documentation for the NestJS Backend')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+      description: 'Enter your JWT token',
+    })
     .build();
 
   const document = SwaggerModule.createDocument(app, options);
-  SwaggerModule.setup('docs', app, document);
+  SwaggerModule.setup('docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
 }
 
 bootstrap();

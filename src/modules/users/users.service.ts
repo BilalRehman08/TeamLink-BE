@@ -12,9 +12,6 @@ export class UsersService {
    ) { }
 
    async create(userData: Partial<User>): Promise<User> {
-      if (userData.password) {
-         userData.password = await bcrypt.hash(userData.password, 10);
-      }
       return this.usersRepository.save(userData);
    }
 
