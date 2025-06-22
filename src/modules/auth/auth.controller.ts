@@ -1,7 +1,7 @@
 import { Controller, Post, Body, UnauthorizedException, Get, Query } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiQuery } from '@nestjs/swagger';
-import { EmailService } from 'src/common/services/email.service';
+import { EmailService } from '../common';
 import { SignupDto } from './dto/signup.dto';
 
 @ApiTags('Auth')
